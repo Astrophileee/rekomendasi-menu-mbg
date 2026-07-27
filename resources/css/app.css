@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f0f5fa; }
+::-webkit-scrollbar-thumb { background: #c3d8e9; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #689dca; }
+
+/* Password toggle */
+.no-password-reveal::-ms-reveal,
+.no-password-reveal::-ms-clear { display: none; }
+
+/* DataTables custom override agar menyatu dengan Tailwind */
+/* Removing background-color from thead th to allow Tailwind classes on blade templates to work */
+table.dataTable thead th { font-weight: 700; border-bottom: 1px solid #c3d8e9 !important; }
+div.dataTables_wrapper div.dataTables_filter input { border: 1px solid #c3d8e9; border-radius: 0.5rem; padding: 0.35rem 0.75rem; }
+div.dataTables_wrapper div.dataTables_length select { border: 1px solid #c3d8e9; border-radius: 0.5rem; padding: 0.2rem 0.5rem; }
+div.dataTables_wrapper div.dataTables_paginate .paginate_button { border-radius: 0.5rem !important; }
+div.dataTables_wrapper div.dataTables_paginate .paginate_button.current { background: #0f4c81 !important; color: white !important; border-color: #0f4c81 !important; }
