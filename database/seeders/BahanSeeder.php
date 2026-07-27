@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Bahan;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class BahanSeeder extends Seeder
 {
@@ -13,36 +14,36 @@ class BahanSeeder extends Seeder
      */
     public function run(): void
     {
-        $csvPath = 'C:/project_Python/App_MBG/etl/output/dataset_cleaned.csv';
-        
+        $csvPath = 'C:/Python/PYTHON-MBG/etl/output/dataset_cleaned.csv';
+
         if (!file_exists($csvPath)) {
             $this->command->error("File dataset tidak ditemukan di: {$csvPath}");
             return;
         }
 
         $file = fopen($csvPath, 'r');
-        
+
         // Baca header
         $header = fgetcsv($file);
-        
+
         // Mapping index kolom (id_bahan,nama_bahan,kategori,bdd_persen,harga_per_100g_rp,energi_kkal,protein_g,lemak_g,karbohidrat_g)
-        
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+
+        Schema::disableForeignKeyConstraints();
         Bahan::truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        Schema::enableForeignKeyConstraints();
 
         while (($row = fgetcsv($file)) !== false) {
             // Asumsi susunan kolom sama dengan header:
             // 0: id_bahan, 1: nama_bahan, 2: kategori, 3: bdd_persen, 4: harga_per_100g_rp
             // 5: energi_kkal, 6: protein_g, 7: lemak_g, 8: karbohidrat_g
-            
+
             $kategori = $row[2];
-            
+
             // Skip bahan pelengkap
             if (in_array($kategori, ['Lemak & Minyak', 'Pemanis'])) {
                 continue;
             }
-            
+
             Bahan::create([
                 'id'                     => (int)$row[0],
                 'nama_bahan'             => $row[1],
@@ -58,7 +59,7 @@ class BahanSeeder extends Seeder
                 'keterangan'             => null, // kosongkan keterangan
             ]);
         }
-        
+
         fclose($file);
         $this->command->info("Data bahan berhasil diseed dari CSV Python ETL!");
     }

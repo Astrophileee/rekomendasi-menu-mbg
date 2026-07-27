@@ -134,27 +134,37 @@
                 </div>
             </div>
 
-            <h3 class="text-sm font-bold text-gray-700 mb-3 border-b pb-1">Target AKG</h3>
+            <div class="flex items-center justify-between mb-2 border-b pb-2">
+                <h3 class="text-sm font-bold text-gray-700 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bullseye text-primary-500 text-xs"></i> Target AKG
+                </h3>
+                <span id="akg_range_badge" class="hidden text-[10px] font-semibold px-2.5 py-1 rounded-full bg-primary-100 text-primary-700 ring-1 ring-primary-200"></span>
+            </div>
+            <p class="text-[11px] text-gray-400 mb-3">Nilai diisi otomatis dari porsi. Anda bisa mengubahnya secara manual jika perlu.</p>
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Target Kalori (kkal)</label>
-                    <input type="number" step="0.01" name="target_kalori" placeholder="2000"
+                    <input type="number" step="0.01" id="inp_target_kalori" name="target_kalori" placeholder="Pilih porsi dulu..."
                            class="w-full rounded-xl border border-gray-200 px-4 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none" required>
+                    <p id="hint_kalori" class="text-[10px] text-gray-400 mt-1 hidden"></p>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Target Protein (g)</label>
-                    <input type="number" step="0.01" name="target_protein" placeholder="60"
+                    <input type="number" step="0.01" id="inp_target_protein" name="target_protein" placeholder="Pilih porsi dulu..."
                            class="w-full rounded-xl border border-gray-200 px-4 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none" required>
+                    <p id="hint_protein" class="text-[10px] text-gray-400 mt-1 hidden"></p>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Target Karbohidrat (g)</label>
-                    <input type="number" step="0.01" name="target_karbohidrat" placeholder="300"
+                    <input type="number" step="0.01" id="inp_target_karbohidrat" name="target_karbohidrat" placeholder="Pilih porsi dulu..."
                            class="w-full rounded-xl border border-gray-200 px-4 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none" required>
+                    <p id="hint_karbohidrat" class="text-[10px] text-gray-400 mt-1 hidden"></p>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Target Lemak (g)</label>
-                    <input type="number" step="0.01" name="target_lemak" placeholder="65"
+                    <input type="number" step="0.01" id="inp_target_lemak" name="target_lemak" placeholder="Pilih porsi dulu..."
                            class="w-full rounded-xl border border-gray-200 px-4 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none" required>
+                    <p id="hint_lemak" class="text-[10px] text-gray-400 mt-1 hidden"></p>
                 </div>
             </div>
 
@@ -198,19 +208,86 @@
         }
     });
 
-    // Keterangan Kategori Porsi
+    // Data AKG per kategori porsi (nilai tengah dari range standar).
+    // Range: Porsi Kecil: Kalori 450-525, Protein 15-23, Karbo 65-73, Lemak 15-18
+    //        Porsi Besar: Kalori 650-750, Protein 22-34, Karbo 75-105, Lemak 20-26
+    const akgDefaults = {
+        'Porsi Kecil': {
+            kalori:       487.5,  // midpoint 450-525
+            protein:      19,     // midpoint 15-23
+            karbohidrat:  69,     // midpoint 65-73
+            lemak:        16.5,   // midpoint 15-18
+            hints: {
+                kalori:      'Ref: 450 – 525 kkal',
+                protein:     'Ref: 15 – 23 g',
+                karbohidrat: 'Ref: 65 – 73 g',
+                lemak:       'Ref: 15 – 18 g',
+            },
+            badge: 'Porsi Kecil · PAUD / TK / SD Kelas 1-3',
+            sasaran: 'Untuk anak PAUD atau TK sampai SD Kelas 1 - 3',
+        },
+        'Porsi Besar': {
+            kalori:       700,    // midpoint 650-750
+            protein:      28,     // midpoint 22-34
+            karbohidrat:  90,     // midpoint 75-105
+            lemak:        23,     // midpoint 20-26
+            hints: {
+                kalori:      'Ref: 650 – 750 kkal',
+                protein:     'Ref: 22 – 34 g',
+                karbohidrat: 'Ref: 75 – 105 g',
+                lemak:       'Ref: 20 – 26 g',
+            },
+            badge: 'Porsi Besar · SD Kelas 4-6 / SMP / SMA',
+            sasaran: 'Untuk anak SD Kelas 4 - 6, SMP, SMA',
+        },
+    };
+
+    // Keterangan Kategori Porsi + Auto-fill AKG
     const porsiSelect = document.getElementById('kategori_porsi_select');
-    const porsiHint = document.getElementById('kategori_porsi_hint');
+    const porsiHint   = document.getElementById('kategori_porsi_hint');
+    const akgBadge    = document.getElementById('akg_range_badge');
+
     porsiSelect.addEventListener('change', function() {
-        if (this.value === 'Porsi Kecil') {
-            porsiHint.innerHTML = '<i class="fa-solid fa-circle-info mr-1"></i> Untuk anak PAUD atau TK sampai SD Kelas 1 - 3';
+        const akg = akgDefaults[this.value];
+
+        if (akg) {
+            // Hint sasaran porsi
+            porsiHint.innerHTML = '<i class="fa-solid fa-circle-info mr-1"></i>' + akg.sasaran;
             porsiHint.classList.remove('hidden');
-        } else if (this.value === 'Porsi Besar') {
-            porsiHint.innerHTML = '<i class="fa-solid fa-circle-info mr-1"></i> Untuk anak SD Kelas 4 - 6, SMP, SMA';
-            porsiHint.classList.remove('hidden');
+
+            // Badge label di atas field AKG
+            akgBadge.textContent = akg.badge;
+            akgBadge.classList.remove('hidden');
+
+            // Auto-fill nilai ke input
+            document.getElementById('inp_target_kalori').value      = akg.kalori;
+            document.getElementById('inp_target_protein').value     = akg.protein;
+            document.getElementById('inp_target_karbohidrat').value = akg.karbohidrat;
+            document.getElementById('inp_target_lemak').value       = akg.lemak;
+
+            // Tampilkan hint range referensi di bawah setiap input
+            const hintMap = {
+                kalori: 'hint_kalori', protein: 'hint_protein',
+                karbohidrat: 'hint_karbohidrat', lemak: 'hint_lemak',
+            };
+            for (const [key, id] of Object.entries(hintMap)) {
+                const el = document.getElementById(id);
+                el.textContent = akg.hints[key];
+                el.classList.remove('hidden');
+            }
         } else {
+            // Reset
             porsiHint.classList.add('hidden');
             porsiHint.innerHTML = '';
+            akgBadge.classList.add('hidden');
+            akgBadge.textContent = '';
+            ['inp_target_kalori','inp_target_protein','inp_target_karbohidrat','inp_target_lemak']
+                .forEach(id => { document.getElementById(id).value = ''; });
+            ['hint_kalori','hint_protein','hint_karbohidrat','hint_lemak']
+                .forEach(id => {
+                    const el = document.getElementById(id);
+                    el.classList.add('hidden'); el.textContent = '';
+                });
         }
     });
 </script>
